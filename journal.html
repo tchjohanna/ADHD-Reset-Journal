@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ADHD Reset">
+<meta name="theme-color" content="#5b47c4">
+<link rel="manifest" href="manifest.json">
+<title>ADHD Reset Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #f5f0e6;
+  --paper: #faf8f3;
+  --ink: #1c1a2e;
+  --ink-soft: #3d3a55;
+  --muted: #7a7590;
+  --purple: #5b47c4;
+  --purple-light: #ece9fc;
+  --purple-mid: #9b8ee0;
+  --purple-soft: #c4baf0;
+  --green: #3a7a5c;
+  --green-light: #e2f0e8;
+  --green-soft: #a8ccb8;
+  --gold: #c49a2a;
+  --gold-light: #fdf4dc;
+  --gold-soft: #e0c070;
+  --peach: #d4724a;
+  --peach-light: #fceee6;
+  --peach-soft: #e8aa88;
+  --rose: #b85070;
+  --rose-light: #fceaf0;
+  --blue: #3a6ea8;
+  --blue-light: #e2eef8;
+  --shadow-sm: 0 2px 12px rgba(28,26,46,0.07);
+  --shadow: 0 4px 24px rgba(28,26,46,0.10);
+  --shadow-lg: 0 8px 48px rgba(28,26,46,0.14);
+  --r: 16px;
+  --r-lg: 24px;
+  --nav-h: 60px;
+  --bottom-h: 64px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── TOP NAV ── */
+.top-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  z-index: 200;
+  background: rgba(245,240,230,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(91,71,196,0.10);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+}
+
+.nav-back {
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  cursor: pointer;
+  color: var(--purple);
+  padding: 4px;
+  flex-shrink: 0;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+}
+
+.nav-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-page-indicator {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--purple-light);
+  padding: 4px 10px;
+  border-radius: 100px;
+  flex-shrink: 0;
+}
+
+/* ── PAGE NAV DRAWER (mobile) ── */
+.page-menu-btn {
+  background: var(--purple);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  width: 34px; height: 34px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.page-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(28,26,46,0.4);
+  z-index: 300;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.page-drawer-overlay.open { opacity: 1; pointer-events: all; }
+
+.page-drawer {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: min(320px, 88vw);
+  background: var(--paper);
+  z-index: 301;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  overflow-y: auto;
+  padding: 20px;
+  padding-top: calc(var(--nav-h) + 16px);
+}
+.page-drawer.open { transform: none; }
+
+.drawer-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-bottom: 4px;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.drawer-item:hover { background: var(--purple-light); }
+.drawer-item.active { background: var(--purple); color: white; font-weight: 700; }
+.drawer-item-num {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  background: rgba(91,71,196,0.12);
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.drawer-item.active .drawer-item-num { background: rgba(255,255,255,0.2); }
+.drawer-section-divider {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 12px 12px 6px;
+}
+
+/* ── PAGES ── */
+.page {
+  display: none;
+  min-height: 100vh;
+  padding-top: var(--nav-h);
+  padding-bottom: calc(var(--bottom-h) + var(--safe-bottom));
+  animation: pageIn 0.3s ease;
+}
+.page.active { display: block; }
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── INNER LAYOUT ── */
+.page-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 20px 32px;
+}
+
+@media (max-width: 480px) {
+  .page-inner { padding: 20px 16px 28px; }
+}
+
+.page-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.page-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+.page-title .ac { color: var(--purple); }
+.page-title .ac-green { color: var(--green); }
+.page-title .ac-gold { color: var(--gold); }
+.page-title .ac-peach { color: var(--peach); }
+
+.page-sub {
+  font-size: 1rem;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 24px;
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, var(--purple-soft), transparent);
+  margin: 18px 0 24px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: white;
+  border-radius: var(--r);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+  border: 1px solid rgba(28,26,46,0.05);
+}
+
+.highlight-card {
+  border-radius: var(--r);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+.highlight-card.purple { background: var(--purple-light); border: 1.5px solid var(--purple-soft); }
+.highlight-card.gold { background: var(--gold-light); border: 1.5px solid var(--gold-soft); }
+.highlight-card.green { background: var(--green-light); border: 1.5px solid var(--green-soft); }
+.highlight-card p { font-size: 0.92rem; line-height: 1.6; font-style: italic; }
+.highlight-card strong { font-weight: 700; }
+
+/* ── INPUTS ── */
+.field-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  color: var(--purple);
+}
+.field-label.green { color: var(--green); }
+.field-label.gold { color: var(--gold); }
+.field-label.peach { color: var(--peach); }
+.field-label.rose { color: var(--rose); }
+.field-label.blue { color: var(--blue); }
+.field-label.muted { color: var(--muted); }
+
+textarea, input[type="text"] {
+  width: 100%;
+  border: none;
+  border-bottom: 1.5px solid rgba(91,71,196,0.18);
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.92rem;
+  color: var(--ink);
+  padding: 6px 2px;
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s;
+  line-height: 1.65;
+  -webkit-appearance: none;
+}
+textarea:focus, input[type="text"]:focus { border-bottom-color: var(--purple); }
+textarea { min-height: 72px; }
+textarea.small { min-height: 52px; }
+textarea.large { min-height: 110px; }
+
+.lined {
+  background: repeating-linear-gradient(
+    transparent, transparent calc(1.65em - 1px),
+    rgba(91,71,196,0.10) calc(1.65em - 1px),
+    rgba(91,71,196,0.10) 1.65em
+  );
+  line-height: 1.65em;
+}
+
+.field-hint {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-style: italic;
+  margin-top: 6px;
+}
+
+/* ── GRIDS ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) {
+  .two-col { grid-template-columns: 1fr; gap: 12px; }
+  .three-col { grid-template-columns: 1fr; gap: 12px; }
+}
+
+/* ── PRIORITY CARDS ── */
+.priority-card {
+  border-radius: var(--r);
+  padding: 16px;
+  border-left: 3px solid;
+}
+.priority-card.urgent { background: var(--peach-light); border-color: var(--peach); }
+.priority-card.important { background: var(--gold-light); border-color: var(--gold); }
+.priority-card.can-wait { background: var(--green-light); border-color: var(--green); }
+.priority-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.priority-card.urgent .priority-label { color: var(--peach); }
+.priority-card.important .priority-label { color: var(--gold); }
+.priority-card.can-wait .priority-label { color: var(--green); }
+
+/* ── CHECK ROWS ── */
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  border: 1.5px solid transparent;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.check-row.purple { background: var(--purple-light); border-color: var(--purple-soft); }
+.check-row.green { background: var(--green-light); border-color: var(--green-soft); }
+.check-row.gold { background: var(--gold-light); border-color: var(--gold-soft); }
+.check-row.peach { background: var(--peach-light); border-color: var(--peach-soft); }
+.check-row.rose { background: var(--rose-light); border-color: rgba(184,80,112,0.3); }
+
+.check-box {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  border: 2px solid currentColor;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  transition: all 0.18s;
+}
+.check-row.purple .check-box { color: var(--purple); }
+.check-row.green .check-box { color: var(--green); }
+.check-row.gold .check-box { color: var(--gold); }
+.check-row.peach .check-box { color: var(--peach); }
+.check-row.rose .check-box { color: var(--rose); }
+.check-row.checked .check-box { background: currentColor; }
+.check-row.checked .check-box::after { content: '✓'; color: white; font-size: 12px; font-weight: 900; }
+.check-row.checked { opacity: 0.6; }
+.check-text { font-size: 0.88rem; font-weight: 500; line-height: 1.4; }
+
+/* ── EMOTION CHIPS ── */
+.emotion-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.emotion-chip {
+  background: rgba(91,71,196,0.08);
+  border: 1.5px solid transparent;
+  border-radius: 100px;
+  padding: 7px 16px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--purple);
+  cursor: pointer;
+  transition: all 0.18s;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.emotion-chip:hover { background: var(--purple-light); border-color: var(--purple-soft); }
+.emotion-chip.on { background: var(--purple); color: white; border-color: var(--purple); }
+
+/* ── NUMBERED SECTIONS ── */
+.num-section {
+  display: flex;
+  gap: 14px;
+  border-radius: var(--r);
+  padding: 18px;
+  margin-bottom: 14px;
+  border: 1.5px solid transparent;
+}
+.num-section.purple { background: var(--purple-light); border-color: var(--purple-soft); }
+.num-section.green { background: var(--green-light); border-color: var(--green-soft); }
+.num-section.peach { background: var(--peach-light); border-color: var(--peach-soft); }
+.num-section.gold { background: var(--gold-light); border-color: var(--gold-soft); }
+
+.num-badge {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: white;
+  flex-shrink: 0;
+}
+.purple .num-badge { background: var(--purple); }
+.green .num-badge { background: var(--green); }
+.peach .num-badge { background: var(--peach); }
+.gold .num-badge { background: var(--gold); }
+
+.num-body { flex: 1; }
+.num-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.purple .num-label { color: var(--purple); }
+.green .num-label { color: var(--green); }
+.peach .num-label { color: var(--peach); }
+.gold .num-label { color: var(--gold); }
+.num-heading { font-size: 0.92rem; font-weight: 700; margin-bottom: 10px; color: var(--ink); }
+
+/* ── TIMER ── */
+.timer-wrap {
+  background: var(--purple-light);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 16px;
+  border: 2px solid var(--purple-soft);
+}
+.timer-opts {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.timer-opt {
+  background: white;
+  border: 2px solid var(--purple-soft);
+  border-radius: 100px;
+  padding: 5px 16px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--purple);
+  cursor: pointer;
+  transition: all 0.18s;
+  font-family: 'DM Sans', sans-serif;
+}
+.timer-opt.on, .timer-opt:hover { background: var(--purple); color: white; border-color: var(--purple); }
+.timer-display {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3.5rem, 12vw, 5rem);
+  font-weight: 600;
+  color: var(--purple);
+  line-height: 1;
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+.timer-display.running { color: var(--green); }
+.timer-display.done { color: var(--gold); }
+.timer-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.btn {
+  border: none;
+  border-radius: 100px;
+  padding: 10px 22px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s, box-shadow 0.18s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-purple { background: var(--purple); color: white; box-shadow: 0 4px 14px rgba(91,71,196,0.3); }
+.btn-ghost { background: transparent; color: var(--purple); border: 2px solid var(--purple); }
+.btn-green { background: var(--green); color: white; }
+.btn-gold { background: var(--gold); color: white; }
+.btn-sm { padding: 7px 16px; font-size: 0.78rem; }
+.timer-label { font-size: 0.78rem; color: var(--muted); margin-top: 10px; }
+
+/* ── AFFIRMATION CARDS ── */
+.affirm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+@media (max-width: 460px) { .affirm-grid { grid-template-columns: 1fr; } }
+.affirm-card {
+  background: var(--gold-light);
+  border-radius: var(--r);
+  padding: 20px;
+  text-align: center;
+  font-style: italic;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  border: 1.5px solid var(--gold-soft);
+}
+.affirm-card.dark { background: #fde8b0; }
+
+/* ── WEEK CIRCLES ── */
+.week-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 20px 0; }
+.day-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.day-lbl { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.day-circle {
+  width: 100%; aspect-ratio: 1;
+  max-width: 52px;
+  border: 2px dashed var(--purple-soft);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.day-circle:hover { border-color: var(--purple); background: var(--purple-light); }
+.day-circle.on { background: var(--purple); border: 2px solid var(--purple); }
+.day-circle.on::after { content: '✓'; color: white; font-weight: 900; font-size: 1rem; }
+
+/* ── DOPAMINE GRID ── */
+.dop-header { display: grid; grid-template-columns: 80px repeat(7, 1fr); gap: 6px; margin-bottom: 4px; }
+.dop-header-cell { text-align: center; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.dop-row { display: grid; grid-template-columns: 80px repeat(7, 1fr); gap: 6px; margin-bottom: 6px; align-items: center; }
+.dop-week-label { font-size: 0.72rem; font-weight: 700; color: var(--purple); }
+.dop-circle {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e8a878;
+  border: 2px solid #c47850;
+  cursor: pointer;
+  transition: all 0.18s;
+  -webkit-tap-highlight-color: transparent;
+}
+.dop-circle:hover { transform: scale(1.1); }
+.dop-circle.on { background: var(--gold); border-color: var(--peach); box-shadow: 0 0 10px rgba(196,154,42,0.4); }
+
+/* ── WINS TABLE ── */
+.wins-table { width: 100%; border-collapse: collapse; }
+.wins-table th {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 6px 4px;
+  text-align: center;
+}
+.wins-table td { padding: 6px 4px; text-align: center; border-bottom: 1px solid rgba(0,0,0,0.04); }
+.wins-table .lbl { text-align: left; font-size: 0.82rem; font-weight: 600; padding-left: 0; white-space: nowrap; }
+.w-check {
+  width: 18px; height: 18px;
+  border-radius: 4px;
+  border: 2px solid var(--purple-soft);
+  margin: 0 auto;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.18s;
+}
+.w-check.on { background: var(--purple); border-color: var(--purple); }
+.w-check.on::after { content: '✓'; color: white; font-size: 9px; font-weight: 900; }
+
+/* ── EMERGENCY STEPS ── */
+.emerg-step {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  border-radius: var(--r);
+  padding: 18px;
+  margin-bottom: 10px;
+  color: white;
+}
+.s1 { background: #3a6ea8; }
+.s2 { background: #3a7a5c; }
+.s3 { background: #8a7030; }
+.s4 { background: #5b47c4; }
+.s5 { background: #b85070; }
+.emerg-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+  opacity: 0.65;
+  flex-shrink: 0;
+  width: 1.6rem;
+}
+.emerg-title { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; margin-bottom: 4px; }
+.emerg-text { font-size: 0.88rem; line-height: 1.55; }
+
+/* ── START CARDS ── */
+.start-card {
+  border-radius: var(--r);
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+.start-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.start-card.purple { background: var(--purple-light); border: 1.5px solid var(--purple-soft); }
+.start-card.peach { background: var(--peach-light); border: 1.5px solid var(--peach-soft); }
+.start-card.green { background: var(--green-light); border: 1.5px solid var(--green-soft); }
+.start-card.gold { background: var(--gold-light); border: 1.5px solid var(--gold-soft); }
+.start-card.blue { background: var(--blue-light); border: 1.5px solid rgba(58,110,168,0.3); }
+.start-badge {
+  position: absolute;
+  top: 18px; right: 18px;
+  padding: 3px 12px;
+  border-radius: 100px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: white;
+}
+.purple .start-badge { background: var(--purple); }
+.peach .start-badge { background: var(--peach); }
+.green .start-badge { background: var(--green); }
+.gold .start-badge { background: var(--gold); }
+.start-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+.purple .start-label { color: var(--purple); }
+.peach .start-label { color: var(--peach); }
+.green .start-label { color: var(--green); }
+.gold .start-label { color: var(--gold); }
+.start-text { font-size: 0.88rem; line-height: 1.55; color: var(--ink-soft); }
+.start-text strong { color: var(--ink); }
+
+/* ── QUOTES ── */
+.quote-block {
+  border-radius: var(--r);
+  padding: 18px 20px;
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  margin: 16px 0;
+}
+.q-purple { background: var(--purple-light); color: var(--purple); border: 1.5px solid var(--purple-soft); }
+.q-rose { background: var(--rose-light); color: var(--rose); border: 1.5px solid rgba(184,80,112,0.25); }
+.q-green { background: var(--green-light); color: var(--green); border: 1.5px solid var(--green-soft); }
+.q-dark { background: var(--ink); color: white; }
+.q-gold { background: var(--gold-light); color: var(--gold); border: 1.5px solid var(--gold-soft); }
+
+/* ── HANDWRITING ── */
+.hand {
+  font-family: 'Caveat', cursive;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  margin: 18px 0;
+  color: var(--ink-soft);
+}
+
+/* ── BONUS PILL ── */
+.bonus-pill {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 100px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: white;
+  margin-bottom: 10px;
+}
+.bp-green { background: var(--green); }
+.bp-gold { background: var(--gold); }
+.bp-dark { background: var(--ink); }
+.bp-rose { background: var(--rose); }
+
+/* ── SAVE TOAST ── */
+.toast {
+  position: fixed;
+  bottom: calc(var(--bottom-h) + 12px + var(--safe-bottom));
+  right: 16px;
+  background: var(--green);
+  color: white;
+  padding: 8px 18px;
+  border-radius: 100px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.25s;
+  z-index: 500;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: none; }
+
+/* ── INSTALL PROMPT ── */
+.install-banner {
+  display: none;
+  position: fixed;
+  bottom: calc(var(--bottom-h) + 12px + var(--safe-bottom));
+  left: 16px; right: 16px;
+  background: var(--ink);
+  color: white;
+  border-radius: var(--r);
+  padding: 16px 18px;
+  z-index: 400;
+  box-shadow: var(--shadow-lg);
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.install-banner.show { display: flex; }
+.install-banner p { font-size: 0.85rem; flex: 1; min-width: 160px; line-height: 1.4; }
+.install-banner p strong { color: var(--gold); }
+.install-close { background: none; border: none; color: rgba(255,255,255,0.5); font-size: 1.2rem; cursor: pointer; flex-shrink: 0; }
+
+/* ── BOTTOM NAV ── */
+.bottom-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: calc(var(--bottom-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: rgba(245,240,230,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(91,71,196,0.10);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 16px;
+  padding-right: 16px;
+  z-index: 100;
+}
+.bar-btn {
+  background: none;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--purple);
+  cursor: pointer;
+  padding: 8px 16px;
+  border-radius: 100px;
+  transition: all 0.18s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+.bar-btn:hover { background: var(--purple-light); }
+.bar-btn:disabled { color: var(--muted); cursor: default; }
+.bar-btn:disabled:hover { background: none; }
+.bar-progress { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+
+/* ── PAGE BACKGROUNDS ── */
+#cover { background: linear-gradient(160deg, #1a1826 0%, #2a2845 40%, #352f60 100%); }
+#cover.active { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; }
+
+.cover-orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.22; pointer-events: none; }
+.co1 { width: 480px; height: 480px; background: #7060d0; top: -120px; right: -100px; }
+.co2 { width: 360px; height: 360px; background: #3a7a5c; bottom: -80px; left: -80px; }
+.co3 { width: 200px; height: 200px; background: #c49a2a; top: 45%; left: 30%; }
+
+.cover-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 100px 24px 100px;
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+.cover-tag-line {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  margin-bottom: 20px;
+}
+.cover-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3rem, 12vw, 6rem);
+  font-weight: 600;
+  color: white;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.cover-title em { color: var(--gold-soft); font-style: italic; display: block; }
+.cover-sub {
+  font-size: 1rem;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 28px;
+}
+.cover-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 28px; }
+.cover-chip {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 0.74rem;
+  color: rgba(255,255,255,0.75);
+  font-weight: 600;
+}
+.cover-cta {
+  background: var(--gold);
+  color: var(--ink);
+  border: none;
+  border-radius: 100px;
+  padding: 15px 36px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 6px 24px rgba(196,154,42,0.4);
+}
+.cover-cta:hover { background: #d4aa3a; transform: translateY(-2px); }
+
+#start { background: linear-gradient(180deg, var(--purple-light) 0%, var(--cream) 60%); }
+#howto { background: var(--paper); }
+#braindump { background: linear-gradient(180deg, rgba(236,233,252,0.5) 0%, var(--cream) 50%); }
+#clarity { background: linear-gradient(180deg, var(--green-light) 0%, var(--cream) 50%); }
+#onetask { background: linear-gradient(180deg, var(--peach-light) 0%, var(--cream) 50%); }
+#action { background: linear-gradient(180deg, var(--purple-light) 0%, var(--cream) 50%); }
+#dopamine { background: linear-gradient(180deg, var(--gold-light) 0%, var(--cream) 50%); }
+#reflection { background: linear-gradient(180deg, var(--rose-light) 0%, var(--cream) 50%); }
+#tracker { background: linear-gradient(180deg, var(--purple-light) 0%, var(--cream) 50%); }
+#affirmations { background: linear-gradient(180deg, var(--gold-light) 0%, var(--cream) 50%); }
+#lowenergy { background: linear-gradient(180deg, var(--green-light) 0%, var(--cream) 50%); }
+#dopmeter { background: linear-gradient(180deg, var(--peach-light) 0%, var(--cream) 50%); }
+#emergency { background: linear-gradient(180deg, rgba(91,71,196,0.08) 0%, var(--cream) 50%); }
+
+/* ── MISC ── */
+.section-gap { margin-top: 20px; }
+.inline-note { font-size: 0.76rem; color: var(--muted); font-style: italic; margin-top: 6px; }
+
+.personal-affirm {
+  background: var(--peach-light);
+  border-radius: var(--r);
+  padding: 18px;
+  border: 1.5px solid var(--peach-soft);
+  margin-top: 14px;
+}
+
+/* Focus boxes */
+.focus-box {
+  background: var(--purple-light);
+  border: 1.5px solid var(--purple-soft);
+  border-radius: var(--r);
+  padding: 16px;
+}
+.focus-box textarea { background: transparent; }
+
+/* After boxes */
+.after-box {
+  background: #fce8f8;
+  border: 1.5px solid #e8b8e0;
+  border-radius: var(--r);
+  padding: 14px;
+}
+.after-box-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rose); margin-bottom: 6px; }
+.after-box textarea { background: transparent; }
+
+/* Stuck table */
+.stuck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 460px) { .stuck-grid { grid-template-columns: 1fr; } }
+.stuck-col { border-radius: var(--r); padding: 14px; }
+.stuck-col.if { background: var(--peach-light); }
+.stuck-col.then { background: var(--green-light); }
+.stuck-col-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; }
+.stuck-col.if .stuck-col-label { color: var(--peach); }
+.stuck-col.then .stuck-col-label { color: var(--green); }
+.stuck-row { border-bottom: 1.5px solid rgba(91,71,196,0.12); margin-bottom: 8px; padding-bottom: 8px; }
+.stuck-row:last-child { border: none; margin: 0; padding: 0; }
+
+/* Mini timer */
+.mini-timer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+.mini-timer-display {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.peach .mini-timer-display { color: var(--peach); }
+.purple .mini-timer-display { color: var(--purple); }
+
+/* Dop stat bar */
+.legend-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--purple-soft); border-radius: 100px; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="top-nav">
+  <a class="nav-back" href="index.html" title="Back to landing page">←</a>
+  <div class="nav-title" id="navTitle">ADHD Reset Journal</div>
+  <div class="nav-page-indicator" id="navIndicator">1 / 14</div>
+  <button class="page-menu-btn" onclick="toggleDrawer()" aria-label="Pages menu">☰</button>
+</div>
+
+<!-- DRAWER -->
+<div class="page-drawer-overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="page-drawer" id="drawer">
+  <div class="drawer-title">All pages</div>
+  <div id="drawerList"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Saved ✓</div>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="installBanner">
+  <p><strong>Install the app</strong> — Add to your home screen for offline access.</p>
+  <button class="btn btn-gold btn-sm" id="installBtn">Install</button>
+  <button class="install-close" onclick="dismissInstall()">✕</button>
+</div>
+
+<!-- ==================== COVER ==================== -->
+<div id="cover" class="page active">
+  <div class="cover-orb co1"></div>
+  <div class="cover-orb co2"></div>
+  <div class="cover-orb co3"></div>
+  <div class="cover-inner">
+    <div class="cover-tag-line">For overwhelmed minds ready to feel in control again</div>
+    <div class="cover-title">ADHD RESET<em>JOURNAL</em></div>
+    <div class="cover-sub">From chaos → clarity in 15 minutes</div>
+    <div class="cover-chips">
+      <div class="cover-chip">Brain Dump</div>
+      <div class="cover-chip">Clarity Map</div>
+      <div class="cover-chip">One Task</div>
+      <div class="cover-chip">15 Min Action</div>
+      <div class="cover-chip">Dopamine Boost</div>
+      <div class="cover-chip">No-Guilt Reflection</div>
+      <div class="cover-chip">7-Day Tracker</div>
+      <div class="cover-chip">Emergency Mode</div>
+    </div>
+    <button class="cover-cta" onclick="goTo('start')">Open Journal →</button>
+  </div>
+</div>
+
+<!-- ==================== START HERE ==================== -->
+<div id="start" class="page">
+  <div class="page-inner">
+    <div class="page-tag">Page 1 · Start Here</div>
+    <div class="page-title">Where do I start?<br><em class="ac">Pick how you feel.</em></div>
+    <div class="divider"></div>
+
+    <div class="start-card purple" onclick="goTo('braindump')">
+      <div class="start-badge">Page 3</div>
+      <div class="start-label">I feel overwhelmed</div>
+      <div class="start-text">Too many thoughts. <strong>I can't breathe.</strong><br>Start with <strong>Brain Dump</strong> — empty your head first. No filter, no judgment.</div>
+    </div>
+    <div class="start-card peach" onclick="goTo('action')">
+      <div class="start-badge">Page 6</div>
+      <div class="start-label">I can't start anything</div>
+      <div class="start-text">Frozen, paralyzed, stuck in place.<br>Jump to <strong>15 Min Action</strong> — set a timer, choose the smallest task. <strong>You only need to begin.</strong></div>
+    </div>
+    <div class="start-card green" onclick="goTo('lowenergy')">
+      <div class="start-badge">Bonus</div>
+      <div class="start-label">I have no energy</div>
+      <div class="start-text">Exhausted, depleted.<br>Use the <strong>Ultra Simple page</strong> — one idea, one task, ten minutes. <strong>That's enough for today.</strong></div>
+    </div>
+    <div class="start-card gold" onclick="goTo('emergency')">
+      <div class="start-badge">Bonus</div>
+      <div class="start-label">I'm in crisis mode</div>
+      <div class="start-text">Can't function at all.<br>Go to <strong>Emergency Mode</strong> — drink water, breathe. <strong>You don't need a plan.</strong></div>
+    </div>
+    <div class="start-card blue">
+      <div class="start-label" style="color:var(--blue)">When your brain feels too loud, this helps you:</div>
+      <div class="start-text">✓ Clear the noise &nbsp; ✓ Start small &nbsp; ✓ Move forward gently</div>
+    </div>
+    <div class="quote-block q-purple" style="margin-top:20px">
+      <em>There's no wrong place to start. The only wrong move is not opening this journal.<br><strong>You already did the hardest part — you showed up.</strong></em>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== HOW TO ==================== -->
+<div id="howto" class="page">
+  <div class="page-inner">
+    <div class="page-tag">Page 2 · How to Use</div>
+    <div class="page-title">This journal<br><em class="ac">is for you.</em></div>
+    <div class="page-sub">No rules. No pressure. Just small steps.</div>
+    <div class="divider"></div>
+
+    <div class="highlight-card purple"><p><em>Use the pages that feel right today. Skip the rest.<br>There is no wrong way to use this journal.</em></p></div>
+
+    <div class="num-section purple">
+      <div class="num-badge">1</div>
+      <div class="num-body">
+        <div class="num-label">Feeling overwhelmed?</div>
+        <div class="num-heading">Start with Brain Dump. Empty your head first.</div>
+      </div>
+    </div>
+    <div class="num-section green">
+      <div class="num-badge">2</div>
+      <div class="num-body">
+        <div class="num-label">Need focus?</div>
+        <div class="num-heading">Go to Overwhelm → Clarity, then ONE Task Only.</div>
+      </div>
+    </div>
+    <div class="num-section peach">
+      <div class="num-badge">3</div>
+      <div class="num-body">
+        <div class="num-label">Can't start?</div>
+        <div class="num-heading">Use 15 Min Action. Set a timer. Just begin.<br>Fill in Dopamine Boost + No-Guilt Reflection.</div>
+      </div>
+    </div>
+    <div class="num-section gold">
+      <div class="num-badge">4</div>
+      <div class="num-body">
+        <div class="num-label">At end of day?</div>
+        <div class="num-heading">Slow down. Breathe. Open No-Guilt Reflection.<br>You did more than you think.</div>
+      </div>
+    </div>
+
+    <div class="quote-block q-gold" style="margin-top:20px">
+      <strong>Print as many copies as you need!</strong><br>
+      <span style="color:var(--ink-soft);font-style:normal">All pages are designed to be used daily or weekly.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BRAIN DUMP ==================== -->
+<div id="braindump" class="page">
+  <div class="page-inner">
+    <div class="page-tag">Page 3 · Daily Reset</div>
+    <div class="page-title"><em class="ac">Brain</em> Dump</div>
+    <div class="divider"></div>
+
+    <div class="highlight-card purple">
+      <p>"Everything in my head right now… Tasks, worries, random thoughts, feelings — all of it belongs here."</p>
+    </div>
+    <div class="hand" style="font-size:1.4rem">START ANYWHERE · ONE WORD IS ENOUGH</div>
+
+    <div class="card">
+      <div class="two-col">
+        <textarea id="bd1" class="lined" rows="8" placeholder="..." oninput="sv('bd1',this.value)"></textarea>
+        <textarea id="bd2" class="lined" rows="8" placeholder="..." oninput="sv('bd2',this.value)"></textarea>
+      </div>
+    </div>
+    <div class="card">
+      <div class="two-col">
+        <textarea id="bd3" class="lined" rows="5" placeholder="..." oninput="sv('bd3',this.value)"></textarea>
+        <textarea id="bd4" class="lined" rows="5" placeholder="..." oninput="sv('bd4',this.value)"></textarea>
+      </div>
+    </div>
+
+    <div class="two-col section-gap">
+      <div class="card">
+        <span class="field-label gold">What's feeling heavy right now</span>
+        <textarea id="bd_heavy" rows="5" placeholder="Let it out..." oninput="sv('bd_heavy',this.value)"></textarea>
+      </div>
+      <div class="card">
+        <span class="field-label green">One thing I can let go of today</span>
+        <textarea id="bd_letgo" rows="5" placeholder="..." oninput="sv('bd_letgo',this.value)"></textarea>
+      </div>
+    </div>
+    <div class="hand" style="color:var(--purple)">You cleared some space. That already helps.</div>
+  </div>
+</div>
+
+<!-- ==================== CLARITY ==================== -->
+<div id="clarity" class="page">
+  <div class="page-inner">
+    <div class="page-tag">Page 4 · Daily Reset</div>
+    <div class="page-title">Overwhelm <em class="ac-green">→ Clarity</em></div>
+    <div class="page-sub" style="color:var(--green)">Turn the chaos into something your brain can handle.</div>
+    <div class="divider"></div>
+
+    <div class="highlight-card green"><p>When everything feels messy, your brain freezes. When things are sorted, you can move.</p></div>
+
+    <div class="card" style="border-left:3px solid var(--peach)">
+      <span class="field-label peach">What's overwhelming me right now (write everything, no filter)</span>
+      <textarea id="cl_over" rows="4" placeholder="..." oninput="sv('cl_over',this.value)"></textarea>
+    </div>
+
+    <div class="hand" style="color:var(--green)">Sort your thoughts. Don't overthink it.</div>
+
+    <div class="three-col section-gap">
+      <div class="priority-card urgent">
+        <div class="priority-label">Urgent</div>
+        <textarea id="cl_urgent" rows="6" placeholder="..." oninput="sv('cl_urgent',this.value)"></textarea>
+      </div>
+      <div class="priority-card important">
+        <div class="priority-label">Important</div>
+        <textarea id="cl_important" rows="6" placeholder="..." oninput="sv('cl_important',this.value)"></textarea>
+      </div>
+      <div class="priority-card can-wait">
+        <div class="priority-label">Can Wait</div>
+        <textarea id="cl_wait" rows="6" placeholder="..." oninput="sv('cl_wait',this.value)"></textarea>
+      </div>
+    </div>
+
+    <div class="card section-gap" style="background:var(--green-light);border:1.5px solid var(--green-soft)">
+      <span class="field-label green">What I'm choosing to focus on today only</span>
+      <textarea id="cl_focus" rows="3" placeholder="Just one thing..." oninput="sv('cl_focus',this.value)"></textarea>
+    </div>
+
+    <div class="quote-block q-rose"><em><strong>"Not today" doesn't mean "never."</strong><br>Moving something to CAN WAIT is a win.</em></div>
+  </div>
+</div>
+
+<!-- ==================== ONE TASK ==================== -->
+<div id="onetask" class="page">
+  <div class="page-inner">
+    <div class="page-tag">Page 5 · Focus Mode</div>
+    <div class="page-title">One Task.<br><em class="ac-gold">Just One.</em></div>
+    <div class="page-sub" style="color:var(--gold)">Your brain doesn't need more. It needs less.</div>
+    <div class="divider"></div>
+
+    <div class="card" style="border:2px solid var(--peach);background:var(--peach-light)">
+      <span class="field-label peach">Today, I'm focusing on this one thing</span>
+      <textarea id="ot_task" rows="4" placeholder="Write it down — make it real. Keep it simple." oninput="sv('ot_task',this.value)"></textarea>
+      <div class="inline-note">Write it down — make it real. Keep it simple.</div>
+    </div>
+
+    <div class="two-col section-gap">
+      <div class="card">
+        <span class="field-label purple">Why this actually matters to me</span>
+        <textarea id="ot_why" rows="5" placeholder="..." oninput="sv('ot_why',this.value)"></textarea>
+      </div>
+      <div class="card">
+        <span class="field-label green">The smallest step I can take</span>
+        <textarea id="ot_step" rows="5" placeholder="..." oninput="sv('ot_step',this.value)"></textarea>
+      </div>
+    </div>
+
+    <div class="section-gap">
+      <div class="highlight-card peach" style="text-align:left">
+        <strong style="color:var(--peach);font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase">If I get stuck then I will…</strong>
+        <p style="color:var(--muted);font-style:normal;font-size:0.8rem;margin-top:4px">(ex: "I check my phone" → "I turn it off for 10 min")</p>
+      </div>
+      <div class="stuck-grid">
+        <div class="stuck-col if">
+          <div class="stuck-col-label">If this happens…</div>
+          <div class="stuck-row"><input type="text" id="ot_if1" placeholder="..." oninput="sv('ot_if1',this.value)"></div>
+          <div class="stuck-row"><input type="text" id="ot_if2" placeholder="..." oninput="sv('ot_if2',this.value)"></div>
+          <div><input type="text" id="ot_if3" placeholder="..." oninput="sv('ot_if3',this.value)"></div>
+        </div>
+        <div class="stuck-col then">
+          <div class="stuck-col-label">Then I will…</div>
+          <div class="stuck-row"><input type="text" id="ot_then1" placeholder="..." oninput="sv('ot_then1',this.value)"></div>
+          <div class="stuck-row"><input type="text" id="ot_then2" placeholder="..." oninput="sv('ot_then2',this.value)"></div>
+          <div><input type="text" id="ot_then3" placeholder="..." oninput="sv('ot_then3',this.value)"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-gap">
+      <span class="field-label peach">Done? Check it off!</span>
+      <div class="check-row purple" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">I started — that's already a win</div></div>
+      <div class="check-row green" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">I worked on it for at least 15 minutes</div></div>
+      <div class="check-row gold" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Task complete — I'm proud of myself</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 15 MIN ACTION ==================== -->
+<div id="action" class="page">
+  <div class="page-inner">
+    <div class="page-tag">Page 6 · Action Mode</div>
+    <div class="page-title"><em class="ac">15 Min</em> Action</div>
+    <div class="page-sub">You don't need to finish. You just need to begin.</div>
+    <div class="divider"></div>
+
+    <div class="timer-wrap">
+      <div class="timer-opts">
+        <button class="timer-opt on" onclick="setTimer(5,this)">5 min</button>
+        <button class="timer-opt" onclick="setTimer(10,this)">10 min</button>
+        <button class="timer-opt" onclick="setTimer(15,this)">15 min</button>
+        <button class="timer-opt" onclick="setTimer(25,this)">25 min</button>
+      </div>
+      <div class="timer-display" id="timerDisplay">05:00</div>
+      <div class="timer-btns">
+        <button class="btn btn-purple" onclick="startTimer()">▶ Start</button>
+        <button class="btn btn-ghost" onclick="pauseTimer()">⏸ Pause</button>
+        <button class="btn btn-ghost" onclick="resetTimer()">↺ Reset</button>
+      </div>
+      <div class="timer-label" id="timerLabel">Start your timer. You can do this.</div>
+    </div>
+
+    <div class="card" style="background:var(--purple-light);border:1.5px solid var(--purple-soft)">
+      <span class="field-label purple">My first small action (right now)</span>
+      <div class="inline-note" style="margin-bottom:8px">Make it tiny — "open the doc" not "work on the project."</div>
+      <textarea id="act_first" rows="4" placeholder="..." oninput="sv('act_first',this.value)"></textarea>
+    </div>
+
+    <div class="two-col">
+      <div class="focus-box">
+        <span class="field-label purple">My focus space</span>
+        <textarea id="act_space" rows="3" placeholder="Where are you?" oninput="sv('act_space',this.value)"></textarea>
+      </div>
+      <div class="focus-box">
+        <span class="field-label purple">My focus mood / music</span>
+        <textarea id="act_music" rows="3" placeholder="Lofi, silence..." oninput="sv('act_music',this.value)"></textarea>
+      </div>
+    </div>
+
+    <div class="section-gap">
+      <div class="highlight-card purple"><p><strong>After 15 min — what happened?</strong></p></div>
+      <div class="three-col">
+        <div class="after-box">
+          <div class="after-box-label">I did it (even if hard)</div>
+          <textarea id="act_did" rows="3" placeholder="..." oninput="sv('act_did',this.value)"></textarea>
+        </div>
+        <div class="after-box">
+          <div class="after-box-label">I got into flow</div>
+          <textarea id="act_flow" rows="3" placeholder="..." oninput="sv('act_flow',this.value)"></textarea>
+        </div>
+        <div class="after-box">
+          <div class="after-box-label">I kept going</div>
+          <textarea id="act_kept" rows="3" placeholder="..." oninput="sv('act_kept',this.value)"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="quote-block q-purple"><em>Starting is the hardest part. And you just did it.</em></div>
+    <div class="hand" style="color:var(--muted)">Small actions change everything.</div>
+  </div>
+</div>
+
+<!-- ==================== DOPAMINE BOOST ==================== -->
+<div id="dopamine" class="page">
+  <div class="page-inner">
+    <div class="page-tag">Page 7 · Evening</div>
+    <div class="page-title"><em class="ac">Dopamine</em> Boost</div>
+    <div class="page-sub">Your brain needs wins. Let's give it some — even the tiny ones.</div>
+    <div class="divider"></div>
+
+    <div class="quote-block q-gold"><em>The ADHD brain often forgets what it accomplished.<br><strong>This page is your proof that you showed up today.</strong></em></div>
+
+    <div class="two-col section-gap">
+      <div class="card">
+        <span class="field-label green">What I did today (even small things)</span>
+        <textarea id="dop_did" rows="8" placeholder="Got out of bed. Made coffee. Sent that email..." oninput="sv('dop_did',this.value)"></textarea>
+      </div>
+      <div>
+        <div class="card">
+          <span class="field-label gold">My small win today</span>
+          <textarea id="dop_win" class="small" rows="3" placeholder="..." oninput="sv('dop_win',this.value)"></textarea>
+        </div>
+        <div class="card">
+          <span class="field-label purple">What I learned today</span>
+          <textarea id="dop_learn" class="small" rows="3" placeholder="..." oninput="sv('dop_learn',this.value)"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card section-gap">
+      <span class="field-label blue">One thing I'm proud of (big or small)</span>
+      <textarea id="dop_proud" rows="4" placeholder="Even 'I got dressed' counts. It all counts. Really." oninput="sv('dop_proud',this.value)"></textarea>
+    </div>
+
+    <div class="hand" style="font-size:1.4rem;color:var(--purple)">You showed up today. That's already a win.</div>
+  </div>
+</div>
+
+<!-- ==================== NO-GUILT REFLECTION ==================== -->
+<div id="reflection" class="page">
+  <div class="page-inner">
+    <div class="page-tag">Page 8 · Evening</div>
+    <div class="page-title">No-Guilt<br><em class="ac">Reflection</em></div>
+    <div class="page-sub">Look back with kindness. You did your best today.</div>
+    <div class="divider"></div>
+
+    <div class="highlight-card purple"><p><em>No blame. No shame.<br><strong>Just a gentle way to understand your day.</strong></em></p></div>
+
+    <div class="card">
+      <span class="field-label green">What I managed today (even a little)</span>
+      <textarea id="ref_managed" rows="5" placeholder="..." oninput="sv('ref_managed',this.value)"></textarea>
+    </div>
+    <div class="card">
+      <span class="field-label peach">What felt hard (and that's okay)</span>
+      <textarea id="ref_hard" rows="5" placeholder="..." oninput="sv('ref_hard',this.value)"></textarea>
+    </div>
+    <div class="card">
+      <span class="field-label purple">One thing I'd try differently tomorrow</span>
+      <textarea id="ref_diff" rows="4" placeholder="..." oninput="sv('ref_diff',this.value)"></textarea>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <span class="field-label gold">Today, I let go of…</span>
+        <input type="text" id="ref_letgo" placeholder="..." oninput="sv('ref_letgo',this.value)">
+      </div>
+      <div class="card">
+        <span class="field-label purple">Tomorrow's intention (keep it small)</span>
+        <input type="text" id="ref_intent" placeholder="..." oninput="sv('ref_intent',this.value)">
+      </div>
+    </div>
+
+    <div class="section-gap">
+      <span class="field-label purple" style="display:block;margin-bottom:8px">How I feel tonight</span>
+      <div class="emotion-chips" id="refEmotions">
+        <span class="emotion-chip" onclick="toggleEmo(this,'emo_calm')">Calm</span>
+        <span class="emotion-chip" onclick="toggleEmo(this,'emo_frus')">Frustrated</span>
+        <span class="emotion-chip" onclick="toggleEmo(this,'emo_rel')">Relieved</span>
+        <span class="emotion-chip" onclick="toggleEmo(this,'emo_prod')">Productive</span>
+        <span class="emotion-chip" onclick="toggleEmo(this,'emo_tired')">Tired</span>
+        <span class="emotion-chip" onclick="toggleEmo(this,'emo_proud')">Proud</span>
+        <span class="emotion-chip" onclick="toggleEmo(this,'emo_anx')">Anxious</span>
+        <span class="emotion-chip" onclick="toggleEmo(this,'emo_grate')">Grateful</span>
+        <span class="emotion-chip" onclick="toggleEmo(this,'emo_hope')">Hopeful</span>
+      </div>
+    </div>
+
+    <div class="hand" style="margin-top:20px">You're learning. That's what matters.</div>
+  </div>
+</div>
+
+<!-- ==================== 7-DAY TRACKER ==================== -->
+<div id="tracker" class="page">
+  <div class="page-inner">
+    <div class="page-tag">Page 9 · Weekly Bonus</div>
+    <div class="page-title">7-Day <em class="ac">Progress</em><br>Tracker</div>
+    <div class="page-sub">Small steps every day. You're building something real.</div>
+    <div class="divider"></div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="two-col">
+        <div>
+          <span class="field-label purple">Week of</span>
+          <input type="text" id="tr_week" placeholder="e.g. March 24 – 30" oninput="sv('tr_week',this.value)">
+        </div>
+        <div>
+          <span class="field-label purple">Days journaled</span>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:600;color:var(--purple)"><span id="dayCount">0</span> / 7</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="week-row" id="weekCircles">
+      <div class="day-wrap"><div class="day-lbl">Mon</div><div class="day-circle" onclick="toggleDay(this,'tr_mon')"></div></div>
+      <div class="day-wrap"><div class="day-lbl">Tue</div><div class="day-circle" onclick="toggleDay(this,'tr_tue')"></div></div>
+      <div class="day-wrap"><div class="day-lbl">Wed</div><div class="day-circle" onclick="toggleDay(this,'tr_wed')"></div></div>
+      <div class="day-wrap"><div class="day-lbl">Thu</div><div class="day-circle" onclick="toggleDay(this,'tr_thu')"></div></div>
+      <div class="day-wrap"><div class="day-lbl">Fri</div><div class="day-circle" onclick="toggleDay(this,'tr_fri')"></div></div>
+      <div class="day-wrap"><div class="day-lbl">Sat</div><div class="day-circle" onclick="toggleDay(this,'tr_sat')"></div></div>
+      <div class="day-wrap"><div class="day-lbl">Sun</div><div class="day-circle" onclick="toggleDay(this,'tr_sun')"></div></div>
+    </div>
+
+    <div class="legend-row">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>Brain Dump done</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>One task focus</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>15 min action</div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <span class="field-label purple">My big win this week</span>
+        <textarea id="tr_bigwin" rows="5" placeholder="What are you most proud of?" oninput="sv('tr_bigwin',this.value)"></textarea>
+      </div>
+      <div class="card">
+        <span class="field-label green">Next week, I want to try</span>
+        <textarea id="tr_next" rows="5" placeholder="Keep it simple..." oninput="sv('tr_next',this.value)"></textarea>
+      </div>
+    </div>
+
+    <div class="section-gap">
+      <div class="bonus-pill bp-green" style="margin-bottom:14px">Self-care check</div>
+      <div class="check-row purple" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">I was kind to myself when things didn't go as planned</div></div>
+      <div class="check-row green" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">I celebrated at least one small win</div></div>
+      <div class="check-row peach" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">I asked for help when I needed it</div></div>
+      <div class="check-row gold" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">I allowed myself to rest without guilt</div></div>
+    </div>
+
+    <div class="quote-block q-purple" style="margin-top:20px"><em>Every day you showed up is a day you chose yourself. That matters.</em></div>
+  </div>
+</div>
+
+<!-- ==================== AFFIRMATIONS ==================== -->
+<div id="affirmations" class="page">
+  <div class="page-inner">
+    <div class="page-tag">Page 10 · Read Daily</div>
+    <div class="page-title"><em class="ac-gold">Your</em> Affirmations</div>
+    <div class="page-sub" style="color:var(--peach)">Read out loud if you can.</div>
+    <div class="divider"></div>
+
+    <p style="font-style:italic;color:var(--purple);margin-bottom:18px">On days when everything feels like too much, this is enough.</p>
+
+    <div class="affirm-grid">
+      <div class="affirm-card"><em>I am not lazy.<br>I am overwhelmed.<br>There is a difference.</em></div>
+      <div class="affirm-card dark"><em>My brain works differently.<br>That is a superpower in disguise.</em></div>
+      <div class="affirm-card dark"><em>Starting small is still starting.<br>I am enough.</em></div>
+      <div class="affirm-card"><em>Every day I show up<br>is a day I choose myself.</em></div>
+    </div>
+
+    <div class="quote-block q-rose">"Progress, not perfection. One moment at a time."</div>
+
+    <div class="personal-affirm">
+      <span class="field-label peach">My personal affirmation (write your own)</span>
+      <textarea id="aff_personal" rows="4" placeholder='"I am..."' oninput="sv('aff_personal',this.value)"></textarea>
+    </div>
+
+    <div class="hand">Small steps still count.</div>
+  </div>
+</div>
+
+<!-- ==================== LOW ENERGY ==================== -->
+<div id="lowenergy" class="page">
+  <div class="page-inner">
+    <div class="bonus-pill bp-green">For your low-energy days</div>
+    <div class="page-title">Ultra Simple<br><em class="ac-green">(low energy mode)</em></div>
+    <div class="page-sub">On days when everything feels like too much, this is enough.</div>
+    <div class="divider"></div>
+
+    <div class="num-section purple">
+      <div class="num-badge">1</div>
+      <div class="num-body">
+        <div class="num-label">1 Thought</div>
+        <div class="num-heading">What's on my mind right now (just one thing)</div>
+        <textarea id="le_thought" rows="3" placeholder="The one thing taking up space in my head..." oninput="sv('le_thought',this.value)"></textarea>
+        <div class="field-hint">The one thing taking up space in my head...</div>
+      </div>
+    </div>
+
+    <div class="num-section green">
+      <div class="num-badge">2</div>
+      <div class="num-body">
+        <div class="num-label">1 Task</div>
+        <div class="num-heading">The one tiny thing I will do today</div>
+        <textarea id="le_task" rows="3" placeholder="Make it embarrassingly small. 'Open the doc.' That counts." oninput="sv('le_task',this.value)"></textarea>
+        <div class="field-hint">Make it embarrassingly small. "Open the doc." That counts.</div>
+      </div>
+    </div>
+
+    <div class="num-section peach">
+      <div class="num-badge">3</div>
+      <div class="num-body">
+        <div class="num-label">10 Minutes</div>
+        <div class="num-heading">Set a timer for 10 minutes and begin:</div>
+        <div class="mini-timer">
+          <div class="mini-timer-display peach" id="leTimer">10:00</div>
+          <button class="btn btn-sm" style="background:var(--peach);color:white" onclick="startLeTimer()">▶ Start</button>
+          <button class="btn btn-sm btn-ghost" style="border-color:var(--peach);color:var(--peach)" onclick="resetLeTimer()">↺</button>
+        </div>
+        <textarea id="le_10min" rows="3" placeholder="Just 10 minutes. You can stop after." oninput="sv('le_10min',this.value)"></textarea>
+        <div class="field-hint">Just 10 minutes. You can stop after. That's enough.</div>
+      </div>
+    </div>
+
+    <div class="quote-block q-dark" style="margin-top:20px">
+      "Doing a little is infinitely better than doing nothing."<br>
+      <strong>You showed up. That already counts.</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== DOPAMINE TRACKER ==================== -->
+<div id="dopmeter" class="page">
+  <div class="page-inner">
+    <div class="bonus-pill bp-gold">Collect your wins</div>
+    <div class="page-title">My Dopamine<br><em class="ac-gold">Tracker</em></div>
+    <div class="page-sub">Fill one circle each day you show up. Small wins count.</div>
+    <div class="divider"></div>
+
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+      <div style="min-width:360px">
+        <div class="dop-header">
+          <div></div>
+          <div class="dop-header-cell">Mon</div>
+          <div class="dop-header-cell">Tue</div>
+          <div class="dop-header-cell">Wed</div>
+          <div class="dop-header-cell">Thu</div>
+          <div class="dop-header-cell">Fri</div>
+          <div class="dop-header-cell">Sat</div>
+          <div class="dop-header-cell">Sun</div>
+        </div>
+        <div id="dopGrid"></div>
+      </div>
+    </div>
+
+    <div class="section-gap">
+      <span class="field-label purple" style="display:block;margin-bottom:12px">Daily Wins Checklist</span>
+      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+        <div style="min-width:360px">
+          <table class="wins-table">
+            <thead>
+              <tr>
+                <th style="text-align:left;width:44%">Habit</th>
+                <th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
+              </tr>
+            </thead>
+            <tbody id="winsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== EMERGENCY ==================== -->
+<div id="emergency" class="page">
+  <div class="page-inner">
+    <div class="bonus-pill bp-dark">Completely stuck right now?</div>
+    <div class="page-title" style="color:var(--purple)">Emergency<br>Mode</div>
+    <div class="page-sub" style="color:var(--ink)">You don't need a plan. <strong>You need a breath.</strong></div>
+    <div class="divider"></div>
+
+    <div class="emerg-step s1">
+      <div class="emerg-num">1</div>
+      <div>
+        <div class="emerg-title">Drink Water</div>
+        <div class="emerg-text">Get up. Get a glass of water. Right now.<br>Your brain cannot function when dehydrated. This is step one, always.</div>
+      </div>
+    </div>
+    <div class="emerg-step s2">
+      <div class="emerg-num">2</div>
+      <div>
+        <div class="emerg-title">Sit Down</div>
+        <div class="emerg-text">Find a seat. Put your feet flat on the floor.<br>Take 3 slow breaths. In through your nose. Out through your mouth.</div>
+      </div>
+    </div>
+    <div class="emerg-step s3">
+      <div class="emerg-num">3</div>
+      <div>
+        <div class="emerg-title">Name One Tiny Action</div>
+        <div class="emerg-text">Not a plan. Not a list. ONE action.<br>Example: "Open the email", "Reply to one message".</div>
+        <input type="text" id="em_action" placeholder="My one tiny action..." oninput="sv('em_action',this.value)" style="margin-top:10px;border-bottom-color:rgba(255,255,255,0.4);color:white">
+      </div>
+    </div>
+    <div class="emerg-step s4">
+      <div class="emerg-num">4</div>
+      <div style="flex:1">
+        <div class="emerg-title">Set a 5-Minute Timer</div>
+        <div class="emerg-text">Five minutes only. Not 15. Not 25. Five.<br>When the timer rings, you are allowed to stop.</div>
+        <div class="mini-timer" style="margin-top:10px">
+          <div class="mini-timer-display purple" id="emTimer" style="color:rgba(255,255,255,0.9)">05:00</div>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:white;border:1.5px solid rgba(255,255,255,0.3)" onclick="startEmTimer()">▶ Start</button>
+          <button class="btn btn-sm" style="background:transparent;color:rgba(255,255,255,0.6);border:1.5px solid rgba(255,255,255,0.25)" onclick="resetEmTimer()">↺</button>
+        </div>
+      </div>
+    </div>
+    <div class="emerg-step s5">
+      <div class="emerg-num">5</div>
+      <div>
+        <div class="emerg-title">After the Timer</div>
+        <div class="emerg-text">You did something. That's a win. Write it in Dopamine Boost. You showed up in crisis. That's strength.</div>
+        <div class="check-row" style="background:rgba(255,255,255,0.15);border-radius:10px;margin-top:10px;border:none" onclick="toggleCheck(this)">
+          <div class="check-box" style="border-color:rgba(255,255,255,0.6);color:white"></div>
+          <div class="check-text" style="color:white">I did my 5 minutes. I showed up.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="quote-block q-green" style="margin-top:20px"><em>"Being stuck is not failure. <strong>Staying stuck is a choice.</strong>"</em></div>
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar">
+  <button class="bar-btn" id="prevBtn" onclick="prevPage()">← Prev</button>
+  <span class="bar-progress" id="barProgress">1 / 14</span>
+  <button class="bar-btn" id="nextBtn" onclick="nextPage()">Next →</button>
+</div>
+
+<script>
+// ── PAGES CONFIG ──
+const PAGES = [
+  { id:'cover',       label:'Cover' },
+  { id:'start',       label:'Start Here' },
+  { id:'howto',       label:'How to Use' },
+  { id:'braindump',   label:'Brain Dump' },
+  { id:'clarity',     label:'Overwhelm → Clarity' },
+  { id:'onetask',     label:'One Task' },
+  { id:'action',      label:'15 Min Action' },
+  { id:'dopamine',    label:'Dopamine Boost' },
+  { id:'reflection',  label:'No-Guilt Reflection' },
+  { id:'tracker',     label:'7-Day Tracker' },
+  { id:'affirmations',label:'Affirmations' },
+  { id:'lowenergy',   label:'Low Energy Mode' },
+  { id:'dopmeter',    label:'Dopamine Tracker' },
+  { id:'emergency',   label:'Emergency Mode' },
+];
+
+let cur = 0;
+
+function goTo(idOrIdx) {
+  let idx = typeof idOrIdx === 'number' ? idOrIdx : PAGES.findIndex(p => p.id === idOrIdx);
+  if (idx < 0) return;
+  PAGES.forEach((p,i) => document.getElementById(p.id).classList.toggle('active', i === idx));
+  cur = idx;
+  document.getElementById('navTitle').textContent = PAGES[idx].label;
+  document.getElementById('navIndicator').textContent = `${idx+1} / ${PAGES.length}`;
+  document.getElementById('barProgress').textContent = `${idx+1} / ${PAGES.length}`;
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').disabled = idx === PAGES.length - 1;
+  buildDrawer();
+  closeDrawer();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function nextPage() { goTo(cur + 1); }
+function prevPage() { goTo(cur - 1); }
+
+// ── DRAWER ──
+function buildDrawer() {
+  const list = document.getElementById('drawerList');
+  list.innerHTML = '';
+  PAGES.forEach((p, i) => {
+    const isBonus = i >= 11;
+    const btn = document.createElement('button');
+    btn.className = 'drawer-item' + (i === cur ? ' active' : '');
+    btn.innerHTML = `<div class="drawer-item-num">${i+1}</div>${p.label}`;
+    btn.onclick = () => goTo(i);
+    list.appendChild(btn);
+  });
+}
+function toggleDrawer() {
+  document.getElementById('drawer').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+buildDrawer();
+
+// ── STORAGE ──
+let toastTimeout;
+function sv(key, val) {
+  try { localStorage.setItem('ar_' + key, val); } catch(e) {}
+  clearTimeout(toastTimeout);
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  toastTimeout = setTimeout(() => t.classList.remove('show'), 1800);
+}
+function ld(key) {
+  try { return localStorage.getItem('ar_' + key) || ''; } catch(e) { return ''; }
+}
+function restoreAll() {
+  document.querySelectorAll('textarea[id], input[type="text"][id]').forEach(el => {
+    const v = ld(el.id);
+    if (v) el.value = v;
+  });
+}
+
+// ── CHECKBOXES ──
+function toggleCheck(el) { el.classList.toggle('checked'); }
+
+// ── EMOTION CHIPS ──
+function toggleEmo(el, key) {
+  el.classList.toggle('on');
+  const sel = [...document.querySelectorAll('#refEmotions .emotion-chip.on')].map(e => e.textContent);
+  sv(key, sel.join(','));
+}
+
+// ── DAY CIRCLES ──
+const dayKeys = ['tr_mon','tr_tue','tr_wed','tr_thu','tr_fri','tr_sat','tr_sun'];
+function toggleDay(el, key) {
+  el.classList.toggle('on');
+  sv(key, el.classList.contains('on') ? '1' : '0');
+  updateDayCount();
+}
+function updateDayCount() {
+  const n = document.querySelectorAll('#weekCircles .day-circle.on').length;
+  document.getElementById('dayCount').textContent = n;
+}
+function restoreDays() {
+  dayKeys.forEach((k, i) => {
+    if (ld(k) === '1') document.querySelectorAll('#weekCircles .day-circle')[i]?.classList.add('on');
+  });
+  updateDayCount();
+}
+
+// ── DOPAMINE GRID ──
+function buildDopGrid() {
+  const g = document.getElementById('dopGrid');
+  g.innerHTML = '';
+  for (let w = 1; w <= 6; w++) {
+    const row = document.createElement('div');
+    row.className = 'dop-row';
+    const wlabel = document.createElement('div');
+    wlabel.className = 'dop-week-label';
+    wlabel.textContent = `Week ${w}`;
+    row.appendChild(wlabel);
+    for (let d = 1; d <= 7; d++) {
+      const c = document.createElement('div');
+      c.className = 'dop-circle';
+      const key = `dp_w${w}d${d}`;
+      if (ld(key) === '1') c.classList.add('on');
+      c.onclick = () => { c.classList.toggle('on'); sv(key, c.classList.contains('on') ? '1' : '0'); };
+      row.appendChild(c);
+    }
+    g.appendChild(row);
+  }
+}
+
+// ── WINS TABLE ──
+const WINS_ROWS = ['Brain dump done','15-min action completed','Focused on one task','Celebrated a win','Reflected without guilt'];
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function buildWins() {
+  const tbody = document.getElementById('winsBody');
+  tbody.innerHTML = '';
+  WINS_ROWS.forEach((label, ri) => {
+    const tr = document.createElement('tr');
+    const td0 = document.createElement('td');
+    td0.className = 'lbl';
+    td0.textContent = label;
+    tr.appendChild(td0);
+    DAYS.forEach((_, di) => {
+      const td = document.createElement('td');
+      const box = document.createElement('div');
+      box.className = 'w-check';
+      const k = `wn_r${ri}_d${di}`;
+      if (ld(k) === '1') box.classList.add('on');
+      box.onclick = () => { box.classList.toggle('on'); sv(k, box.classList.contains('on') ? '1' : '0'); };
+      td.appendChild(box);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+// ── MAIN TIMER ──
+let tmSec = 5*60, tmRunning = false, tmInterval;
+function setTimer(min, btn) {
+  if (tmRunning) return;
+  tmSec = min * 60;
+  document.querySelectorAll('.timer-opt').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderTimer();
+}
+function renderTimer() {
+  const m = String(Math.floor(tmSec/60)).padStart(2,'0');
+  const s = String(tmSec%60).padStart(2,'0');
+  const el = document.getElementById('timerDisplay');
+  el.textContent = `${m}:${s}`;
+  el.className = 'timer-display' + (tmRunning ? ' running' : tmSec === 0 ? ' done' : '');
+  document.getElementById('timerLabel').textContent =
+    tmSec === 0 ? '🎉 Time\'s up! You did it!' :
+    tmRunning ? 'Focus. You\'ve got this.' :
+    'Start your timer. You can do this.';
+}
+function startTimer() {
+  if (tmRunning || tmSec === 0) return;
+  tmRunning = true;
+  tmInterval = setInterval(() => { tmSec--; renderTimer(); if (tmSec <= 0) { clearInterval(tmInterval); tmRunning = false; tmSec = 0; renderTimer(); } }, 1000);
+  renderTimer();
+}
+function pauseTimer() { clearInterval(tmInterval); tmRunning = false; renderTimer(); }
+function resetTimer() {
+  clearInterval(tmInterval); tmRunning = false;
+  const active = document.querySelector('.timer-opt.on');
+  tmSec = (active ? parseInt(active.textContent) : 5) * 60;
+  renderTimer();
+}
+
+// ── LOW ENERGY TIMER ──
+let leSec = 10*60, leRunning = false, leInterval;
+function startLeTimer() {
+  if (leRunning || leSec === 0) return;
+  leRunning = true;
+  leInterval = setInterval(() => { leSec--; renderLeTimer(); if (leSec <= 0) { clearInterval(leInterval); leRunning = false; } }, 1000);
+}
+function resetLeTimer() { clearInterval(leInterval); leRunning = false; leSec = 10*60; renderLeTimer(); }
+function renderLeTimer() {
+  document.getElementById('leTimer').textContent = `${String(Math.floor(leSec/60)).padStart(2,'0')}:${String(leSec%60).padStart(2,'0')}`;
+}
+
+// ── EMERGENCY TIMER ──
+let emSec = 5*60, emRunning = false, emInterval;
+function startEmTimer() {
+  if (emRunning || emSec === 0) return;
+  emRunning = true;
+  emInterval = setInterval(() => { emSec--; renderEmTimer(); if (emSec <= 0) { clearInterval(emInterval); emRunning = false; } }, 1000);
+}
+function resetEmTimer() { clearInterval(emInterval); emRunning = false; emSec = 5*60; renderEmTimer(); }
+function renderEmTimer() {
+  document.getElementById('emTimer').textContent = `${String(Math.floor(emSec/60)).padStart(2,'0')}:${String(emSec%60).padStart(2,'0')}`;
+}
+
+// ── PWA ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem('install_dismissed')) {
+    document.getElementById('installBanner').classList.add('show');
+  }
+});
+document.getElementById('installBtn').addEventListener('click', () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    document.getElementById('installBanner').classList.remove('show');
+  });
+});
+function dismissInstall() {
+  document.getElementById('installBanner').classList.remove('show');
+  localStorage.setItem('install_dismissed', '1');
+}
+
+// ── INIT ──
+buildDopGrid();
+buildWins();
+restoreAll();
+restoreDays();
+goTo(0);
+</script>
+</body>
+</html>
